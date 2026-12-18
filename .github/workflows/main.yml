@@ -33,8 +33,18 @@ jobs:
       - name: Configure CMake
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
+      # MSVC — многоконфигурационный генератор: явно задаём Release.
+      # MSVC 为多配置生成器，需显式指定 Release 配置。
       - name: Build
-        run: cmake --build build -j
+        run: cmake --build build --config Release
 
+      # Исполняемый файл лежит в build\Release\ (или build\Debug\),
+      # поэтому находим lab4.exe рекурсивно и запускаем.
+      # exe 位于 build\Release\ 子目录，递归查找后运行。
       - name: Run program
-        run: .\build\lab4.exe
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path build -Filter lab4.exe -Recurse |
+                 Select-Object -First 1
+          if (-not $exe) { throw "lab4.exe not found under build" }
+          & $exe.FullName
